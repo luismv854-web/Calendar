@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#16091d" />
+  <title>Calendario de Adviento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #16091d;
+      --bg-mid: #2f123d;
+      --purple: #b88cff;
+      --rose: #ff9ec7;
+      --gold: #f7cf7e;
+      --cream: #fff7fc;
+      --card-bg: rgba(36, 14, 48, 0.86);
+      --card-locked: rgba(24, 9, 32, 0.78);
+      --card-border: rgba(247, 207, 126, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(184, 140, 255, 0.22), transparent 50%),
+        radial-gradient(circle at 15% 85%, rgba(255, 158, 199, 0.16), transparent 55%),
+        linear-gradient(165deg, var(--bg-dark) 0%, var(--bg-mid) 55%, #120718 100%);
+      padding: 28px 16px 56px;
+    }
+
+    header {
+      max-width: 780px;
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.1rem, 7vw, 3rem);
+      line-height: 1.08;
+      color: var(--cream);
+      margin-bottom: 8px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    h1 span {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .grid {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 12px;
+    }
+
+    .day-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid rgba(184, 140, 255, 0.28);
+      border-radius: 18px;
+      padding: 18px 10px;
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .day-card.locked {
+      background: var(--card-locked);
+      border-color: rgba(184, 140, 255, 0.18);
+    }
+
+    .day-card.locked:hover {
+      transform: translateY(-2px);
+      border-color: rgba(247, 207, 126, 0.45);
+    }
+
+    .day-card.unlocked {
+      border-color: rgba(247, 207, 126, 0.55);
+      box-shadow: 0 6px 20px rgba(184, 140, 255, 0.15);
+    }
+
+    .day-card.unlocked:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .day-card.shake {
+      animation: cardShake 0.36s ease;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .day-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .day-card.locked .day-num {
+      opacity: 0.72;
+    }
+
+    .day-sub {
+      font-size: 0.74rem;
+      color: var(--rose);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .day-card.locked .day-sub {
+      color: rgba(255, 247, 252, 0.65);
+    }
+
+    .lock-icon {
+      width: 13px;
+      height: 13px;
+      stroke: var(--gold);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(35, 13, 47, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 3, 14, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #230d2f;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px 20px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-day {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--purple);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 247, 252, 0.15);
+      margin-bottom: 16px;
+      background: #14071d;
+    }
+
+    .modal-phrase {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      line-height: 1.3;
+      color: var(--cream);
+      margin-bottom: 10px;
+    }
+
+    .modal-bts {
+      font-size: 0.82rem;
+      color: var(--rose);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-close {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--gold);
+      color: #210b2c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="pageTitle">Calendario de <span>Adviento</span></h1>
+  </header>
+
+  <main class="grid" id="calendarGrid"></main>
+
+  <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-day" id="modalDay">Día 1</div>
+      <img id="modalImg" src="" alt="Recuerdo del día" />
+      <p class="modal-phrase" id="modalPhrase"></p>
+      <p class="modal-bts" id="modalBts"></p>
+      <div class="modal-actions">
+        <button class="btn-close" id="closeModalBtn" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const calendarDays = [
+      { day: 1, foto: "foto-01.jpg", frase: "Si tuviera que elegir de nuevo, mil veces te elegiría a ti.", bts: "BTS • Como un purple heart que nunca se apaga" },
+      { day: 2, foto: "foto-02.jpg", frase: "Contigo hasta los días simples se sienten como mi lugar favorito.", bts: "BTS • Magic Shop abierta para los dos" },
+      { day: 3, foto: "foto-03.jpg", frase: "Tu sonrisa tiene el poder de acomodarme todo el mundo en un segundo.", bts: "BTS • Euphoria en cada momento contigo" },
+      { day: 4, foto: "foto-04.jpg", frase: "No sabía lo que era querer bonito hasta que llegaste a mi vida.", bts: "BTS • Serendipity de haberte encontrado" },
+      { day: 5, foto: "foto-05.jpg", frase: "Eres la casualidad más bonita que el destino me pudo regalar.", bts: "BTS • Dynamite en el corazón" },
+      { day: 6, foto: "foto-06.jpg", frase: "Me encanta la paz que siento cuando estamos juntos.", bts: "BTS • Mikrokosmos de luces y cariño" },
+      { day: 7, foto: "foto-07.jpg", frase: "Cada detalle tuyo me enamora un poquito más sin que te des cuenta.", bts: "BTS • Boy With Luv versión real" },
+      { day: 8, foto: "foto-08.jpg", frase: "Si el mundo pesa, ven y recuéstate en mi cariño.", bts: "BTS • Spring Day esperando vernos" },
+      { day: 9, foto: "foto-09.jpg", frase: "No hay distancia ni apuro que cambie lo que siento por ti.", bts: "BTS • Permission to Dance y sonreír" },
+      { day: 10, foto: "foto-10.jpg", frase: "Eres mi pensamiento favorito antes de dormir y al despertar.", bts: "BTS • Butter suave en cada abrazo" },
+      { day: 11, foto: "foto-11.jpg", frase: "Gracias por hacerme sentir tan amado y tan en casa.", bts: "BTS • Home es estar contigo" },
+      { day: 12, foto: "foto-12.jpg", frase: "Prometo seguir cuidando tu corazón como el tesoro más valioso.", bts: "BTS • Promise de estar ahí" },
+      { day: 13, foto: "foto-13.jpg", frase: "Hasta en silencio me gusta compartir el tiempo contigo.", bts: "BTS • Still With You en cada latido" },
+      { day: 14, foto: "foto-14.jpg", frase: "A tu lado aprendí que el amor verdadero se nota en los hechos.", bts: "BTS • Truth Untold convertido en certeza" },
+      { day: 15, foto: "foto-15.jpg", frase: "Qué suerte la mía poder presumirte y quererte todos los días.", bts: "BTS • Fake Love cero, amor real cien" },
+      { day: 16, foto: "foto-16.jpg", frase: "Eres esa canción que nunca me canso de repetir.", bts: "BTS • Film Out de nuestros mejores planes" },
+      { day: 17, foto: "foto-17.jpg", frase: "Me fascina cómo iluminas todo con solo aparecer.", bts: "BTS • Idol de mi historia" },
+      { day: 18, foto: "foto-18.jpg", frase: "Quiero seguir sumando fotos, risas y madrugadas contigo.", bts: "BTS • Yet to Come: lo mejor aún viene" },
+      { day: 19, foto: "foto-19.jpg", frase: "Cuando te miro entiendo por qué valió la pena esperar.", bts: "BTS • Epiphany de quererte tanto" },
+      { day: 20, foto: "foto-20.jpg", frase: "Tu risa es la mejor melodía que puede sonar en mi día.", bts: "BTS • Life Goes On y contigo es mejor" },
+      { day: 21, foto: "foto-21.jpg", frase: "Te quiero hoy, mañana y en cada capítulo que escribamos.", bts: "BTS • For Youth y para toda la vida" },
+      { day: 22, foto: "foto-22.jpg", frase: "Mi plan favorito siempre será verte feliz.", bts: "BTS • Make It Right juntos" },
+      { day: 23, foto: "foto-23.jpg", frase: "Ya casi llega el gran día y mi regalo favorito sigues siendo tú.", bts: "BTS • 2! 3! contando los pasos juntos" },
+      { day: 24, foto: "foto-24.jpg", frase: "Feliz Nochebuena, mi amor; gracias por ser mi todo este año.", bts: "BTS • Borahae — te quiero por siempre 💜" }
+    ];
+
+    const pageTitle = document.getElementById('pageTitle');
+    const grid = document.getElementById('calendarGrid');
+    const toastMsg = document.getElementById('toastMsg');
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalDay = document.getElementById('modalDay');
+    const modalImg = document.getElementById('modalImg');
+    const modalPhrase = document.getElementById('modalPhrase');
+    const modalBts = document.getElementById('modalBts');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    let toastTimer = null;
+    let testMode = false;
+    let titleTapCount = 0;
+    let titleTapTimer = null;
+
+    function isDayUnlocked(day) {
+      if (testMode) return true;
+      const now = new Date();
+      return now.getMonth() === 11 && now.getDate() >= day;
+    }
+
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastMsg.classList.remove('show');
+      }, 2400);
+    }
+
+    function openDayModal(item) {
+      modalDay.textContent = `Día ${item.day} de Diciembre`;
+      modalImg.src = item.foto;
+      modalImg.alt = `Recuerdo del día ${item.day}`;
+      modalPhrase.textContent = `“${item.frase}”`;
+      modalBts.textContent = item.bts;
+      backdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+    }
+
+    const lockSvg = `
+      <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+    `;
+
+    function renderGrid() {
+      grid.innerHTML = '';
+      calendarDays.forEach((item) => {
+        const unlocked = isDayUnlocked(item.day);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `day-card ${unlocked ? 'unlocked' : 'locked'}`;
+        card.innerHTML = unlocked
+          ? `<span class="day-num">${item.day}</span><span class="day-sub">Abrir ♥</span>`
+          : `<span class="day-num">${item.day}</span><span class="day-sub">${lockSvg} Cerrado</span>`;
+
+        card.addEventListener('click', () => {
+          if (!isDayUnlocked(item.day)) {
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+            showToast(`Se desbloquea el ${item.day} de diciembre 🔒`);
+            return;
+          }
+          openDayModal(item);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Modo prueba secreto: toca 5 veces seguidas el título "Calendario de Adviento"
+    pageTitle.addEventListener('click', () => {
+      titleTapCount++;
+      clearTimeout(titleTapTimer);
+      titleTapTimer = setTimeout(() => {
+        titleTapCount = 0;
+      }, 1500);
+
+      if (titleTapCount >= 5) {
+        titleTapCount = 0;
+        testMode = !testMode;
+        renderGrid();
+        showToast(testMode ? 'Modo prueba activado: días abiertos 🔓' : 'Modo normal activado: candados por fecha 🔒');
+      }
+    });
+
+    renderGrid();
+
+    closeModalBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+  </script>
+</body>
+</html>
